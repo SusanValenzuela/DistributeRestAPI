@@ -1,0 +1,45 @@
+#two api
+# nginx node
+# database
+# persistent storage for MongoDB
+version: '3.8'
+
+volumes:
+  mongo_data:  
+
+services:
+  api1:
+    build: ./api
+    container_name: api1
+    ports:
+      - "3001:3000"  
+    depends_on:
+      - db
+
+
+  api2:
+    build: ./api
+    container_name: api2
+    ports:
+      - "3002:3000"
+    depends_on:
+      - db
+
+  nginx:
+    build: ./nginx
+    container_name: nginx
+    ports:
+      - "8080:8080" 
+    depends_on:
+      - api1
+      - api2
+    restart: always
+
+  db:
+    image: mongo:7.0
+    container_name: db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db  
+
